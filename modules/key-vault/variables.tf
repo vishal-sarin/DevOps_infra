@@ -37,6 +37,11 @@ variable "allowed_subnet_ids" {
   default     = []
 }
 
+variable "principal_id" {
+  description = "Object ID of the identity receiving Key Vault Secrets Officer"
+  type        = string
+}
+
 variable "allowed_ip_rules" {
   description = "Optional list of public IPv4 addresses or CIDRs allowed through Key Vault network ACLs."
   type        = list(string)
