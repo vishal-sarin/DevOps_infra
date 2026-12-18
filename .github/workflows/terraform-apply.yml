@@ -16,16 +16,23 @@ on:
 permissions:
   id-token: write
   contents: read
+  pull-requests: write
 
 jobs:
   apply:
-    name: Apply (${{ inputs.environment }})
+    name: Apply (${{ matrix.env }})
     runs-on: ubuntu-latest
-    environment: ${{ inputs.environment }}
+    strategy:
+      fail-fast: false
+      matrix:
+        env: ${{ github.event_name == 'workflow_dispatch' && fromJson(format('["{0}"]', inputs.environment)) || fromJson('["dev", "uat", "prod"]') }}
 
     defaults:
       run:
-        working-directory: environments/${{ inputs.environment }}
+        working-directory: environments/${{ matrix.env }}
+
+
+
 
     steps:
       - name: Checkout
