@@ -50,15 +50,14 @@ module "log_analytics" {
   tags                = local.common_tags
 }
 
-module "key_vault" {
-  source = "../../modules/key-vault"
-
-  name                     = "${local.name_prefix}-kv-${var.unique_suffix}"
-  location                 = module.resource_groups.locations["shared"]
-  resource_group_name      = module.resource_groups.names["shared"]
-  purge_protection_enabled = var.key_vault_purge_protection
-  allowed_subnet_ids       = []
-  tags                     = local.common_tags
+resource "random_password" "vm_admin" {
+  length           = 24
+  special          = true
+  override_special = "-_=+!@#$%"
+  min_lower        = 1
+  min_upper        = 1
+  min_numeric      = 1
+  min_special      = 1
 }
 
 module "storage_account" {
@@ -93,7 +92,7 @@ module "vms" {
   subnet_id           = module.networking.subnet_ids[each.key]
   vm_size             = each.value.vm_size
   admin_username      = var.admin_username
-  admin_password      = module.key_vault.vm_admin_password
+  admin_password      = random_password.vm_admin.result
   create_public_ip    = each.value.create_public_ip
   os_disk_type        = each.value.os_disk_type
   os_disk_size_gb     = each.value.os_disk_size_gb
@@ -105,15 +104,4 @@ module "vms" {
     local.common_tags,
     { Tier = each.key }
   )
-}
-
-module "private_dns" {
-  source = "../../modules/private-dns"
-
-  zone_name           = "${var.environment}.${var.project_name}.internal"
-  resource_group_name = module.resource_groups.names["network"]
-  vnet_id             = module.networking.vnet_id
-  vnet_link_name      = "${local.name_prefix}-vnet-link"
-  a_records           = { for tier, vm in module.vms : tier => [vm.private_ip_address] }
-  tags                = local.common_tags
 }

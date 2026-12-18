@@ -25,12 +25,11 @@ subnet_cidrs = {
   database = "10.10.3.0/24"
 }
 
-backend_port               = 8080
-database_port              = 5432
-enable_azure_firewall      = false
-key_vault_purge_protection = false
-storage_replication_type   = "LRS"
-log_retention_days         = 30
+backend_port             = 8080
+database_port            = 5432
+enable_azure_firewall    = false
+storage_replication_type = "LRS"
+log_retention_days       = 30
 
 vms = {
   frontend = {

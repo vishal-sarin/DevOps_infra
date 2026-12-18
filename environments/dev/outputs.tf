@@ -13,11 +13,6 @@ output "subnet_ids" {
   value       = module.networking.subnet_ids
 }
 
-output "key_vault_uri" {
-  description = "URI of the Key Vault."
-  value       = module.key_vault.key_vault_uri
-}
-
 output "storage_account_name" {
   description = "Name of the Storage Account."
   value       = module.storage_account.storage_account_name
@@ -26,11 +21,6 @@ output "storage_account_name" {
 output "log_analytics_workspace_id" {
   description = "ID of the Log Analytics Workspace."
   value       = module.log_analytics.workspace_id
-}
-
-output "private_dns_zone" {
-  description = "Internal Private DNS zone name."
-  value       = module.private_dns.zone_name
 }
 
 output "azure_firewall_private_ip" {

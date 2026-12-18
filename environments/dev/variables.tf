@@ -110,12 +110,6 @@ variable "enable_azure_firewall" {
   default     = false
 }
 
-variable "key_vault_purge_protection" {
-  description = "Enable Key Vault purge protection."
-  type        = bool
-  default     = false
-}
-
 variable "storage_replication_type" {
   description = "Storage account replication type."
   type        = string
