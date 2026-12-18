@@ -1,15 +1,12 @@
-```yaml
 name: Terraform Plan
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [main]
     paths:
       - 'modules/**'
       - 'environments/**'
       - 'global/**'
-
   workflow_dispatch:
     inputs:
       environment:
@@ -25,12 +22,12 @@ on:
 permissions:
   id-token: write
   contents: read
+  pull-requests: write
 
 jobs:
   plan:
     name: Plan (${{ matrix.env }})
     runs-on: ubuntu-latest
-
     strategy:
       fail-fast: false
       matrix:
@@ -40,31 +37,19 @@ jobs:
       run:
         working-directory: environments/${{ matrix.env }}
 
-    # Azure OIDC authentication
-    env:
-      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      ARM_USE_OIDC: true
-      ARM_USE_AZUREAD: true
-
     steps:
-      # 1. Checkout
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2. Terraform setup
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: '1.14.6'
 
-      # 3. Terraform formatting
       - name: Terraform Format Check
         working-directory: .
         run: terraform fmt -check -recursive
 
-      # 4. Azure authentication
       - name: Azure Login (OIDC)
         uses: azure/login@v2
         with:
@@ -72,17 +57,13 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # 5. Initialize backend
       - name: Terraform Init
         run: terraform init -input=false
 
-      # 6. Validate configuration
       - name: Terraform Validate
         run: terraform validate
 
-      # 7. Terraform Plan
       - name: Terraform Plan
         env:
           TF_VAR_admin_password: ${{ secrets.ADMIN_PASSWORD }}
         run: terraform plan -input=false -no-color
-```
