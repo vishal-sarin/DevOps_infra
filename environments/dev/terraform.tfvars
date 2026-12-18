@@ -12,10 +12,6 @@ resource_groups = {
     name_suffix = "compute"
     tags        = { Purpose = "Compute" }
   }
-  shared = {
-    name_suffix = "shared"
-    tags        = { Purpose = "SecurityAndMonitoring" }
-  }
 }
 
 vnet_cidr = "10.10.0.0/16"
@@ -25,12 +21,9 @@ subnet_cidrs = {
   database = "10.10.3.0/24"
 }
 
-backend_port             = 8080
-database_port            = 5432
-enable_azure_firewall    = false
-storage_replication_type = "LRS"
-log_retention_days       = 30
-
+backend_port          = 8080
+database_port         = 5432
+enable_azure_firewall = false
 vms = {
   frontend = {
     vm_size          = "Standard_D2as_v4"

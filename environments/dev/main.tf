@@ -1,6 +1,5 @@
 locals {
-  name_prefix  = "${var.project_name}-${var.environment}"
-  clean_prefix = lower(replace("${var.project_name}${var.environment}", "-", ""))
+  name_prefix = "${var.project_name}-${var.environment}"
 
   common_tags = merge(
     {
@@ -40,16 +39,6 @@ module "networking" {
   tags                = local.common_tags
 }
 
-module "log_analytics" {
-  source = "../../modules/log-analytics"
-
-  name                = "${local.name_prefix}-law"
-  location            = module.resource_groups.locations["shared"]
-  resource_group_name = module.resource_groups.names["shared"]
-  retention_in_days   = var.log_retention_days
-  tags                = local.common_tags
-}
-
 resource "random_password" "vm_admin" {
   length           = 24
   special          = true
@@ -58,17 +47,6 @@ resource "random_password" "vm_admin" {
   min_upper        = 1
   min_numeric      = 1
   min_special      = 1
-}
-
-module "storage_account" {
-  source = "../../modules/storage-account"
-
-  name                = "${local.clean_prefix}st${var.unique_suffix}"
-  location            = module.resource_groups.locations["shared"]
-  resource_group_name = module.resource_groups.names["shared"]
-  replication_type    = var.storage_replication_type
-  containers          = ["app-assets", "backups"]
-  tags                = local.common_tags
 }
 
 module "azure_firewall" {

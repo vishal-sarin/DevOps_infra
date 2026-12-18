@@ -26,7 +26,7 @@ variable "location" {
 }
 
 variable "resource_groups" {
-  description = "Map of Resource Groups to create (keyed by logical tier/purpose: network, compute, shared)."
+  description = "Map of Resource Groups to create (keyed by logical tier/purpose: network, compute)."
   type = map(object({
     name_suffix = optional(string)
     location    = optional(string)
@@ -34,8 +34,8 @@ variable "resource_groups" {
   }))
 
   validation {
-    condition     = contains(keys(var.resource_groups), "network") && contains(keys(var.resource_groups), "compute") && contains(keys(var.resource_groups), "shared")
-    error_message = "resource_groups must define at least network, compute, and shared keys."
+    condition     = contains(keys(var.resource_groups), "network") && contains(keys(var.resource_groups), "compute")
+    error_message = "resource_groups must define at least network and compute keys."
   }
 }
 
@@ -108,18 +108,6 @@ variable "enable_azure_firewall" {
   description = "Whether to deploy Azure Firewall in AzureFirewallSubnet."
   type        = bool
   default     = false
-}
-
-variable "storage_replication_type" {
-  description = "Storage account replication type."
-  type        = string
-  default     = "LRS"
-}
-
-variable "log_retention_days" {
-  description = "Log Analytics workspace retention in days."
-  type        = number
-  default     = 30
 }
 
 variable "extra_tags" {

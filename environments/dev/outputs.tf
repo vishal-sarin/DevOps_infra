@@ -13,16 +13,6 @@ output "subnet_ids" {
   value       = module.networking.subnet_ids
 }
 
-output "storage_account_name" {
-  description = "Name of the Storage Account."
-  value       = module.storage_account.storage_account_name
-}
-
-output "log_analytics_workspace_id" {
-  description = "ID of the Log Analytics Workspace."
-  value       = module.log_analytics.workspace_id
-}
-
 output "azure_firewall_private_ip" {
   description = "Private IP of Azure Firewall, if enabled."
   value       = length(module.azure_firewall) > 0 ? module.azure_firewall[0].private_ip_address : null
