@@ -1,0 +1,59 @@
+# Azure DevOps Pipeline: Terraform Format, Validate & Plan across dev, uat, prod
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+
+parameters:
+  - name: environment
+    displayName: Target Environment
+    type: string
+    default: dev
+    values:
+      - dev
+      - uat
+      - prod
+
+variables:
+  terraformVersion: '1.14.6'
+  workingDirectory: '$(System.DefaultWorkingDirectory)/environments/${{ parameters.environment }}'
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+stages:
+  - stage: ValidateAndPlan
+    displayName: 'Terraform Validate & Plan (${{ parameters.environment }})'
+    jobs:
+      - job: Plan
+        displayName: 'Run Terraform Plan'
+        steps:
+          - task: TerraformInstaller@1
+            displayName: 'Install Terraform'
+            inputs:
+              terraformVersion: '$(terraformVersion)'
+
+          - script: terraform fmt -check -recursive
+            displayName: 'Check Terraform Formatting'
+            workingDirectory: '$(System.DefaultWorkingDirectory)'
+
+          - task: AzureCLI@2
+            displayName: 'Terraform Init, Validate & Plan'
+            inputs:
+              azureSubscription: 'azure-terraform-sc-${{ parameters.environment }}'
+              scriptType: 'bash'
+              scriptLocation: 'inlineScript'
+              workingDirectory: '$(workingDirectory)'
+              inlineScript: |
+                set -euo pipefail
+                terraform init -input=false
+                terraform validate
+                terraform plan -input=false -out=tfplan
+            env:
+              TF_VAR_admin_password: $(ADMIN_PASSWORD)
+
+          - publish: '$(workingDirectory)/tfplan'
+            artifact: 'tfplan-${{ parameters.environment }}'
+            displayName: 'Publish Plan Artifact'
