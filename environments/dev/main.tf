@@ -57,6 +57,7 @@ module "key_vault" {
   location                 = module.resource_groups.locations["shared"]
   resource_group_name      = module.resource_groups.names["shared"]
   purge_protection_enabled = var.key_vault_purge_protection
+  principal_id = "8d6fbc3b-9b1a-4e94-8671-f386bca118dc"
   allowed_subnet_ids       = []
   tags                     = local.common_tags
 }
