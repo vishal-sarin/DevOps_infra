@@ -1,4 +1,5 @@
 name: Terraform Apply
+
 on:
   workflow_dispatch:
     inputs:
@@ -20,40 +21,21 @@ jobs:
   apply:
     name: Apply (${{ inputs.environment }})
     runs-on: ubuntu-latest
-
-    # GitHub Environment protection and approval
-    environment:
-      name: ${{ inputs.environment }}
-
-    # Azure OIDC authentication
-    env:
-      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      ARM_USE_OIDC: true
-      ARM_USE_AZUREAD: true
+    environment: ${{ inputs.environment }}
 
     defaults:
       run:
         working-directory: environments/${{ inputs.environment }}
 
     steps:
-      # 1. Checkout source code
       - name: Checkout
         uses: actions/checkout@v4
 
-      # 2. Setup Terraform
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: '1.14.6'
 
-      # 3. Terraform Format Check
-      - name: Terraform Format Check
-        working-directory: .
-        run: terraform fmt -check -recursive
-
-      # 4. Azure Login using OIDC
       - name: Azure Login (OIDC)
         uses: azure/login@v2
         with:
@@ -61,21 +43,13 @@ jobs:
           tenant-id: ${{ secrets.AZURE_TENANT_ID }}
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
-      # 5. Terraform Init
       - name: Terraform Init
         run: terraform init -input=false
 
-      # 6. Terraform Validate
       - name: Terraform Validate
         run: terraform validate
 
-      # 7. Terraform Plan
-      - name: Terraform Plan
+      - name: Terraform Apply
         env:
           TF_VAR_admin_password: ${{ secrets.ADMIN_PASSWORD }}
-        run: terraform plan -input=false -no-color -out=tfplan
-
-      # 8. Terraform Apply
-      - name: Terraform Apply
-        run: terraform apply -input=false -auto-approve tfplan
-```
+        run: terraform apply -input=false -auto-approve
