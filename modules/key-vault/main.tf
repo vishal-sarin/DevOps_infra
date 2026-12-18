@@ -23,7 +23,6 @@ resource "azurerm_key_vault" "this" {
 resource "azurerm_role_assignment" "secrets_officer" {
   scope                = azurerm_key_vault.this.id
   role_definition_name = "Key Vault Secrets Officer"
-  principal_id         = var.principal_id
 }
 
 resource "random_password" "vm_admin" {
